@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superset Workout Tracker</title>
+    <style>
+        :root {
+            --accent-color: #2196F3;
+            --accent-dark: #1976D2;
+            --bg-dark: #000000;
+            --bg-light: #ffffff;
+            --text-dark: #000000;
+            --text-light: #ffffff;
+            --border-color: #e0e0e0;
+            --gray-bg: #f5f5f5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--text-light);
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .color-picker-section {
+            background: var(--bg-light);
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid var(--border-color);
+        }
+
+        .color-picker-section label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        #accentColorPicker {
+            width: 60px;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stopwatch-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stopwatch-display {
+            font-size: 100px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .stopwatch-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: 2px solid var(--text-dark);
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: var(--text-light);
+            border-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            border-color: var(--accent-dark);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .workout-log-section h3 {
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .log-dropdown {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            background: var(--bg-light);
+        }
+
+        .log-details {
+            background: var(--gray-bg);
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry h4 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+
+        .log-entry p {
+            color: #666;
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .workout-creator h2 {
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .superset-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .tab:hover {
+            color: var(--accent-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: var(--bg-light);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .suggestion {
+            position: absolute;
+            background: #fffbea;
+            border: 2px solid var(--accent-color);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 14px;
+            color: var(--text-dark);
+            z-index: 10;
+            width: calc(100% - 4px);
+        }
+
+        .suggestion button {
+            background: var(--accent-color);
+            color: var(--text-light);
+            border: none;
+            padding: 5px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .exercise-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-input {
+            background: var(--gray-bg);
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .exercise-input h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: var(--text-light);
+            border-color: #4CAF50;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            border-color: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: var(--text-light);
+            border-color: #f44336;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+            border-color: #da190b;
+        }
+
+        .supersets-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .superset-card {
+            background: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .superset-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .superset-header h2 {
+            color: var(--text-dark);
+            font-size: 1.8em;
+            border: none;
+            padding: 0;
+        }
+
+        .exercises-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .exercise-column {
+            background: var(--gray-bg);
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 5px;
+        }
+
+        .exercise-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .sets-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .set-box {
+            background: var(--bg-light);
+            border: 2px solid var(--accent-color);
+            border-radius: 5px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .set-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .set-box.burnout {
+            border-color: var(--text-dark);
+            background: var(--gray-bg);
+        }
+
+        .set-number {
+            font-size: 14px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .set-reps {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .set-weight {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .set-box.burnout .set-weight {
+            color: var(--text-dark);
+        }
+
+        .burnout-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .exercises-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stopwatch-display {
+                font-size: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💪 Superset Workout Tracker</h1>
+            <div class="color-picker-section">
+                <label for="accentColorPicker">Accent Color:</label>
+                <input type="color" id="accentColorPicker" value="#2196F3" onchange="changeAccentColor(this.value)">
+            </div>
+        </div>
+        
+        <div class="main-layout">
+            <!-- Left Column: Stopwatch & Workout Log -->
+            <div class="left-column">
+                <!-- Stopwatch Section -->
+                <div class="card stopwatch-section">
+                    <div class="stopwatch-display" id="stopwatchDisplay">00:00</div>
+                    <div class="stopwatch-controls">
+                        <button class="btn btn-primary" id="startStopBtn" onclick="toggleStopwatch()">Start</button>
+                        <button class="btn" onclick="resetStopwatch()">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Workout Log Section -->
+                <div class="card workout-log-section">
+                    <h3>📖 Workout Log</h3>
+                    <select class="log-dropdown" id="logDropdown" onchange="displayWorkoutLog()">
+                        <option value="">Select a date...</option>
+                    </select>
+                    <div class="log-details" id="logDetails"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Workout Creator -->
+            <div class="card workout-creator">
+                <h2>Create Supersets</h2>
+                
+                <!-- Superset Tabs -->
+                <div class="superset-tabs">
+                    <button class="tab active" onclick="switchTab(1)">Superset 1</button>
+                    <button class="tab" onclick="switchTab(2)">Superset 2</button>
+                    <button class="tab" onclick="switchTab(3)">Superset 3</button>
+                </div>
+
+                <!-- Superset 1 -->
+                <div id="tab1" class="tab-content active">
+                    <div class="exercise-inputs">
+                        <div class="exercise-input">
+                            <h3>Exercise 1</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss1_exercise1Name" placeholder="e.g., Bench Press" oninput="checkForSuggestion(1, 1)">
+                                <div id="ss1_suggestion1"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss1_exercise1Weight" placeholder="e.g., 135" min="0">
+                            </div>
+                        </div>
+
+                        <div class="exercise-input">
+                            <h3>Exercise 2</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss1_exercise2Name" placeholder="e.g., Dumbbell Rows" oninput="checkForSuggestion(1, 2)">
+                                <div id="ss1_suggestion2"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss1_exercise2Weight" placeholder="e.g., 50" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="addSuperset(1)">Add Superset 1</button>
+                </div>
+
+                <!-- Superset 2 -->
+                <div id="tab2" class="tab-content">
+                    <div class="exercise-inputs">
+                        <div class="exercise-input">
+                            <h3>Exercise 1</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss2_exercise1Name" placeholder="e.g., Squats" oninput="checkForSuggestion(2, 1)">
+                                <div id="ss2_suggestion1"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss2_exercise1Weight" placeholder="e.g., 185" min="0">
+                            </div>
+                        </div>
+
+                        <div class="exercise-input">
+                            <h3>Exercise 2</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss2_exercise2Name" placeholder="e.g., Leg Curls" oninput="checkForSuggestion(2, 2)">
+                                <div id="ss2_suggestion2"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss2_exercise2Weight" placeholder="e.g., 90" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="addSuperset(2)">Add Superset 2</button>
+                </div>
+
+                <!-- Superset 3 -->
+                <div id="tab3" class="tab-content">
+                    <div class="exercise-inputs">
+                        <div class="exercise-input">
+                            <h3>Exercise 1</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss3_exercise1Name" placeholder="e.g., Shoulder Press" oninput="checkForSuggestion(3, 1)">
+                                <div id="ss3_suggestion1"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss3_exercise1Weight" placeholder="e.g., 95" min="0">
+                            </div>
+                        </div>
+
+                        <div class="exercise-input">
+                            <h3>Exercise 2</h3>
+                            <div class="input-group">
+                                <label>Exercise Name:</label>
+                                <input type="text" id="ss3_exercise2Name" placeholder="e.g., Lateral Raises" oninput="checkForSuggestion(3, 2)">
+                                <div id="ss3_suggestion2"></div>
+                            </div>
+                            <div class="input-group">
+                                <label>Starting Weight (lbs):</label>
+                                <input type="number" id="ss3_exercise2Weight" placeholder="e.g., 25" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="addSuperset(3)">Add Superset 3</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save Workout Button -->
+        <div style="max-width: 1400px; margin: 0 auto 20px;">
+            <button class="btn btn-success btn-block" onclick="saveWorkout()">💾 Save Today's Workout</button>
+        </div>
+
+        <!-- Supersets Display -->
+        <div class="supersets-container" id="supersetsContainer"></div>
+    </div>
+
+    <script>
+        let supersetCount = [0, 0, 0]; // Track count for each superset type
+        let stopwatchInterval = null;
+        let stopwatchSeconds = 0;
+        let isRunning = false;
+        let currentSupersets = [];
+        let workoutHistory = JSON.parse(localStorage.getItem('workoutHistory')) || {};
+
+        function changeAccentColor(color) {
+            document.documentElement.style.setProperty('--accent-color', color);
+            // Calculate darker shade for hover states
+            const r = parseInt(color.substr(1,2), 16);
+            const g = parseInt(color.substr(3,2), 16);
+            const b = parseInt(color.substr(5,2), 16);
+            const darker = `rgb(${Math.max(0, r-30)}, ${Math.max(0, g-30)}, ${Math.max(0, b-30)})`;
+            document.documentElement.style.setProperty('--accent-dark', darker);
+        }
+
+        function switchTab(tabNum) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            document.querySelectorAll('.tab')[tabNum - 1].classList.add('active');
+            document.getElementById(`tab${tabNum}`).classList.add('active');
+        }
+
+        function initializeLogDropdown() {
+            const dropdown = document.getElementById('logDropdown');
+            dropdown.innerHTML = '<option value="">Select a date...</option>';
+            
+            const dates = Object.keys(workoutHistory).sort().reverse();
+            dates.forEach(date => {
+                const option = document.createElement('option');
+                option.value = date;
+                option.textContent = formatDate(date);
+                dropdown.appendChild(option);
+            });
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function displayWorkoutLog() {
+            const dropdown = document.getElementById('logDropdown');
+            const details = document.getElementById('logDetails');
+            const selectedDate = dropdown.value;
+
+            if (!selectedDate) {
+                details.innerHTML = '';
+                return;
+            }
+
+            const workout = workoutHistory[selectedDate];
+            let html = '';
+
+            workout.forEach((superset, index) => {
+                html += `<div class="log-entry">`;
+                html += `<h4>Superset ${index + 1}</h4>`;
+                html += `<p><strong>${superset.exercise1.name}:</strong> ${superset.exercise1.weights.join(', ')} lbs</p>`;
+                html += `<p><strong>${superset.exercise2.name}:</strong> ${superset.exercise2.weights.join(', ')} lbs</p>`;
+                html += `</div>`;
+            });
+
+            details.innerHTML = html;
+        }
+
+        function checkForSuggestion(supersetNum, exerciseNum) {
+            const nameInput = document.getElementById(`ss${supersetNum}_exercise${exerciseNum}Name`);
+            const weightInput = document.getElementById(`ss${supersetNum}_exercise${exerciseNum}Weight`);
+            const suggestionDiv = document.getElementById(`ss${supersetNum}_suggestion${exerciseNum}`);
+            const exerciseName = nameInput.value.trim().toLowerCase();
+
+            if (exerciseName.length < 3) {
+                suggestionDiv.innerHTML = '';
+                return;
+            }
+
+            let lastWeight = null;
+            let lastDate = null;
+
+            for (const [date, workouts] of Object.entries(workoutHistory)) {
+                for (const superset of workouts) {
+                    if (superset.exercise1.name.toLowerCase().includes(exerciseName)) {
+                        if (!lastDate || date > lastDate) {
+                            lastDate = date;
+                            lastWeight = superset.exercise1.weights[0];
+                        }
+                    }
+                    if (superset.exercise2.name.toLowerCase().includes(exerciseName)) {
+                        if (!lastDate || date > lastDate) {
+                            lastDate = date;
+                            lastWeight = superset.exercise2.weights[0];
+                        }
+                    }
+                }
+            }
+
+            if (lastWeight !== null) {
+                const suggestedWeight = Math.round(lastWeight * 1.05);
+                suggestionDiv.innerHTML = `
+                    <div class="suggestion">
+                        💡 Last time: ${lastWeight} lbs (${formatDate(lastDate)})<br>
+                        Suggested: ${suggestedWeight} lbs
+                        <button onclick="applySuggestion(${supersetNum}, ${exerciseNum}, ${suggestedWeight})">Use This</button>
+                    </div>
+                `;
+            } else {
+                suggestionDiv.innerHTML = '';
+            }
+        }
+
+        function applySuggestion(supersetNum, exerciseNum, weight) {
+            document.getElementById(`ss${supersetNum}_exercise${exerciseNum}Weight`).value = weight;
+            document.getElementById(`ss${supersetNum}_suggestion${exerciseNum}`).innerHTML = '';
+        }
+
+        function saveWorkout() {
+            if (currentSupersets.length === 0) {
+                alert('No supersets to save! Create at least one superset first.');
+                return;
+            }
+
+            const today = new Date().toISOString().split('T')[0];
+            workoutHistory[today] = currentSupersets;
+            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+            
+            initializeLogDropdown();
+            alert(`Workout saved for ${formatDate(today)}!`);
+        }
+
+        function toggleStopwatch() {
+            const btn = document.getElementById('startStopBtn');
+            
+            if (isRunning) {
+                clearInterval(stopwatchInterval);
+                btn.textContent = 'Start';
+                isRunning = false;
+            } else {
+                stopwatchInterval = setInterval(() => {
+                    stopwatchSeconds++;
+                    updateStopwatchDisplay();
+                }, 1000);
+                btn.textContent = 'Stop';
+                isRunning = true;
+            }
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchSeconds = 0;
+            isRunning = false;
+            document.getElementById('startStopBtn').textContent = 'Start';
+            updateStopwatchDisplay();
+        }
+
+        function updateStopwatchDisplay() {
+            const minutes = Math.floor(stopwatchSeconds / 60);
+            const seconds = stopwatchSeconds % 60;
+            document.getElementById('stopwatchDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function addSuperset(supersetNum) {
+            const ex1Name = document.getElementById(`ss${supersetNum}_exercise1Name`).value.trim();
+            const ex1Weight = parseFloat(document.getElementById(`ss${supersetNum}_exercise1Weight`).value);
+            const ex2Name = document.getElementById(`ss${supersetNum}_exercise2Name`).value.trim();
+            const ex2Weight = parseFloat(document.getElementById(`ss${supersetNum}_exercise2Weight`).value);
+
+            if (!ex1Name || !ex2Name || isNaN(ex1Weight) || isNaN(ex2Weight)) {
+                alert('Please fill in all fields with valid values.');
+                return;
+            }
+
+            supersetCount[supersetNum - 1]++;
+            const supersetId = `superset-${supersetNum}-${supersetCount[supersetNum - 1]}`;
+
+            const ex1Weights = calculateWeights(ex1Weight);
+            const ex2Weights = calculateWeights(ex2Weight);
+
+            currentSupersets.push({
+                exercise1: { name: ex1Name, weights: ex1Weights },
+                exercise2: { name: ex2Name, weights: ex2Weights }
+            });
+
+            const supersetHTML = `
+                <div class="superset-card" id="${supersetId}">
+                    <div class="superset-header">
+                        <h2>Superset ${supersetNum}</h2>
+                        <button class="btn btn-danger" onclick="deleteSuperset('${supersetId}', ${currentSupersets.length - 1})">Delete</button>
+                    </div>
+                    
+                    <div class="exercises-grid">
+                        <div class="exercise-column">
+                            <div class="exercise-title">${ex1Name}</div>
+                            <div class="sets-container">
+                                ${createSetBox(1, 15, ex1Weights[0])}
+                                ${createSetBox(2, 12, ex1Weights[1])}
+                                ${createSetBox(3, 8, ex1Weights[2])}
+                                ${createSetBox(4, 4, ex1Weights[3])}
+                                ${createSetBox(5, 10, ex1Weights[4], true)}
+                            </div>
+                        </div>
+                        
+                        <div class="exercise-column">
+                            <div class="exercise-title">${ex2Name}</div>
+                            <div class="sets-container">
+                                ${createSetBox(1, 15, ex2Weights[0])}
+                                ${createSetBox(2, 12, ex2Weights[1])}
+                                ${createSetBox(3, 8, ex2Weights[2])}
+                                ${createSetBox(4, 4, ex2Weights[3])}
+                                ${createSetBox(5, 10, ex2Weights[4], true)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('supersetsContainer').insertAdjacentHTML('beforeend', supersetHTML);
+
+            document.getElementById(`ss${supersetNum}_exercise1Name`).value = '';
+            document.getElementById(`ss${supersetNum}_exercise1Weight`).value = '';
+            document.getElementById(`ss${supersetNum}_exercise2Name`).value = '';
+            document.getElementById(`ss${supersetNum}_exercise2Weight`).value = '';
+            document.getElementById(`ss${supersetNum}_suggestion1`).innerHTML = '';
+            document.getElementById(`ss${supersetNum}_suggestion2`).innerHTML = '';
+        }
+
+        function calculateWeights(startWeight) {
+            const set1 = Math.round(startWeight);
+            const set2 = Math.round(startWeight * 1.15);
+            const set3 = Math.round(startWeight * 1.35);
+            const set4 = Math.round(startWeight * 1.5);
+            const set5 = Math.round(set4 * 0.5);
+            return [set1, set2, set3, set4, set5];
+        }
+
+        function createSetBox(setNum, reps, weight, isBurnout = false) {
+            const burnoutClass = isBurnout ? 'burnout' : '';
+            const burnoutLabel = isBurnout ? '<div class="burnout-label">BURNOUT SET</div>' : '';
+            
+            return `
+                <div class="set-box ${burnoutClass}">
+                    <div class="set-number">Set ${setNum}</div>
+                    <div class="set-reps">${reps} reps</div>
+                    <div class="set-weight">${weight} lbs</div>
+                    ${burnoutLabel}
+                </div>
+            `;
+        }
+
+        function deleteSuperset(supersetId, index) {
+            if (confirm('Are you sure you want to delete this superset?')) {
+                document.getElementById(supersetId).remove();
+                currentSupersets.splice(index, 1);
+            }
+        }
+
+        initializeLogDropdown();
+    </script>
+</body>
+</html>
